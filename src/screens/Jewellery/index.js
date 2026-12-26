@@ -167,12 +167,13 @@ const Jewellery = () => {
                                         )}
                                         <h4 className="product-hilight">{product.product_name}</h4>
                                         <strong className="product-title font-styleing" >{product.description.slice(0, 50)}..</strong>
+                                        
                                         <div className="product-discount">
-                                            <p className="discount-title">₹{product.price}</p>
+                                            <p className="discount-title">₹{product.price_with_gst}</p>
                                             <span className="discount-off">({product.discount_percent}% OFF)<span className='out-of-stock' style={{ color: "#e8a617", textTransform: "uppercase", fontSize: "9px" }}>For {product.gender}</span></span>
                                         </div>
                                         <p className="product-price1">
-                                            ₹{(product.price - (product.price * product.discount_percent / 100)).toFixed(0)}/-
+                                            ₹{product.final_display_price}/-
                                         </p>
 
                                         <div className="button-add-to-cart">

@@ -90,7 +90,7 @@ const Eyewear = () => {
   const [sortOption, setSortOption] = useState('Price: All');
   const [hoveredColor, setHoveredColor] = useState(null);
   const [wishlistItems, setWishlistItems] = useState([]);
- 
+
 
 
   const handleMouseEnter = (productId, hoverImage) => {
@@ -254,7 +254,7 @@ const Eyewear = () => {
         <div className="content-wrapper">
           {/* Filter Container */}
           {/* <div className="filter-container"> */}
-            {/* <h1 className="filters-title">FILTERS</h1>
+          {/* <h1 className="filters-title">FILTERS</h1>
             <div className="filter-buttons">
               <button className="apply-btn">Apply</button>
               <button className="reset-btn" onClick={resetFilters}>Reset</button>
@@ -275,7 +275,7 @@ const Eyewear = () => {
               ))}
             </div> */}
 
-            {/* <h3>Frame Type</h3>
+          {/* <h3>Frame Type</h3>
             <div className="frame-container">
               {frameType.map((shape) => (
                 <label
@@ -293,7 +293,7 @@ const Eyewear = () => {
               ))}
             </div> */}
 
-            {/* <h3 style={{ marginTop: "10px" }}>Frame Shape</h3>
+          {/* <h3 style={{ marginTop: "10px" }}>Frame Shape</h3>
             <div className="frame-container">
               {frameShapes.map((shape) => (
                 <label
@@ -311,8 +311,8 @@ const Eyewear = () => {
               ))}
             </div> */}
 
-            {/* Add Filter Section Below */}
-            {/* <h3 className="frame-color-title">Frame Color</h3>
+          {/* Add Filter Section Below */}
+          {/* <h3 className="frame-color-title">Frame Color</h3>
             <div className="frame-color-container">
               <div className="frame-color-list">
                 {frameColors.map((color, index) => (
@@ -340,7 +340,7 @@ const Eyewear = () => {
               </div>
             </div> */}
 
-            {/* <h3 className="frame-color-title" style={{ marginTop: "0" }}>Lens Color</h3>
+          {/* <h3 className="frame-color-title" style={{ marginTop: "0" }}>Lens Color</h3>
             <div className="frame-color-container">
               <div className="frame-color-list">
                 {lensColors.map((color, index) => (
@@ -370,8 +370,8 @@ const Eyewear = () => {
               </div>
             </div> */}
 
-            {/* price input container */}
-            {/* <div className="price-slider">
+          {/* price input container */}
+          {/* <div className="price-slider">
               <h3 className="price-slider-title">Price</h3>
               <div className="price-input-container">
                 <div className="price-input">
@@ -421,14 +421,14 @@ const Eyewear = () => {
           {/* </div> */}
 
           {/* Product Grid Section */}
-          <div className="product-grid" style={{width:"100%"}}>
+          <div className="product-grid" style={{ width: "100%" }}>
             {allProducts?.map((product, index) => {
               const defaultImage = product.thumbnail_url;
               const hoverImage = product.images?.[2] || defaultImage;
               const imageSrc = hoveredImages[product.product_id] || defaultImage;
 
               return (
-                <div key={index} className="product-card" style={{maxWidth:"335px"}}>
+                <div key={index} className="product-card" style={{ maxWidth: "335px" }}>
                   <div className="red-heart-container">
                     {wishlistItems.some(item => item.product_id === product.product_id) ? (
                       // <BsBagHeartFill className='hert-icon red-background' onClick={() => toggleWishlist(product)} />
@@ -455,12 +455,13 @@ const Eyewear = () => {
                     )}
                     <h4 className="product-hilight">{product.product_name}</h4>
                     <strong className="product-title font-styleing" >{product.description.slice(0, 50)}..</strong>
+
                     <div className="product-discount">
-                      <p className="discount-title">₹{product.price}</p>
+                      <p className="discount-title">₹{product.price_with_gst}</p>
                       <span className="discount-off">({product.discount_percent}% OFF)<span className='out-of-stock' style={{ color: "#e8a617", textTransform: "uppercase", fontSize: "9px" }}>For {product.gender}</span></span>
                     </div>
                     <p className="product-price1">
-                      ₹{(product.price - (product.price * product.discount_percent / 100)).toFixed(0)}/-
+                      ₹{product.final_display_price}/-
                     </p>
 
                     <div className="button-add-to-cart">

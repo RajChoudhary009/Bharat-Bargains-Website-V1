@@ -51,14 +51,15 @@ const CheckoutPage = () => {
         }
     }, [checkoutData, amount, navigate]);
 
-    console.log("checkoutData", checkoutData)
-    console.log("selectedAddress", selectedAddress)
-    console.log("amount", amount)
+    // console.log("checkoutData", checkoutData)
+    // console.log("selectedAddress", selectedAddress)
+    // console.log("amount", amount)
 
     // Fetch address data from the API
     const fetchData = async () => {
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("user_token");
+
             if (!token) {
                 console.error("Token is missing.");
                 toast.error("Please Login");
@@ -74,7 +75,7 @@ const CheckoutPage = () => {
             const response = await axios.get(`${SERVER_API_URL}/getalladdressinfo`, config);
             const data = response.data;
             setAddressList(data); // Set the address list
-            console.log("data data", data)
+           
         } catch (error) {
             console.error("Error fetching address info:", error);
         }
@@ -109,7 +110,7 @@ const CheckoutPage = () => {
             );
 
             const data = response.data;
-            console.log(data);
+            // console.log(data);
             handlePaymentVerify(data.data);
         } catch (error) {
             console.error("Payment initiation failed:", error);
@@ -177,8 +178,8 @@ const CheckoutPage = () => {
             return;
         }
 
-        console.log("Selected Address ID:", selectedAddress.addresses_id);
-        console.log("Amount:", amount);
+        // console.log("Selected Address ID:", selectedAddress.addresses_id);
+        // console.log("Amount:", amount);
 
         try {
             const response = await axios.post(
@@ -258,7 +259,7 @@ const CheckoutPage = () => {
     const handleNewSubmitAddress = async (e) => {
         e.preventDefault();
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("user_token");
             if (!token) {
                 console.error("Token is missing.");
                 return;
@@ -270,8 +271,7 @@ const CheckoutPage = () => {
                 },
             };
 
-            const response = await axios.post(
-                `${SERVER_API_URL}/addaddress`,
+            const response = await axios.post(`${SERVER_API_URL}/addaddress`,
                 createformData,
                 config
             );
@@ -295,7 +295,7 @@ const CheckoutPage = () => {
     const handleDeleteAddress = async (id) => {
         // console.log("id", id)
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("user_token");
             if (!token) {
                 toast.error("Token missing.");
                 return;
@@ -323,7 +323,7 @@ const CheckoutPage = () => {
     const handleUpdateAddress = async () => {
         console.log("addresses_id", addressToEdit.addresses_id)
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("user_token");
             if (!token) {
                 toast.error("Token missing.");
                 return;
@@ -388,7 +388,7 @@ const CheckoutPage = () => {
 
 
 
-    
+
 
     // ✅ Step 3: Verify Payment (backend verify API hit)
     const verifyPayment = async (oid) => {
@@ -462,7 +462,7 @@ const CheckoutPage = () => {
 
 
     ////////////// Cashfree Payment Getway Without Address Id //////////////////////////////////////
-    
+
     // ✅ Step 3: Verify Payment (backend verify API hit)
     const verifyPaymentWithoutAddId = async (oid) => {
         try {
@@ -530,7 +530,7 @@ const CheckoutPage = () => {
         }
     };
 
-
+    console.log("addressList", addressList)
     return (
         <>
             <Toaster position="top-right" reverseOrder={false} autoClose={4000} />

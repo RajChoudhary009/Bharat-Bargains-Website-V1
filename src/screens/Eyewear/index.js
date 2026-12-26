@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { GlobleInfo } from '../../App';
-import { Link,useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { SERVER_API_URL } from '../../server/server';
 import axios from 'axios';
 // import { useParams } from 'react-router-dom';
@@ -167,12 +167,13 @@ const Eyewear = () => {
                     )}
                     <h4 className="product-hilight">{product.product_name}</h4>
                     <strong className="product-title font-styleing" >{product.description.slice(0, 50)}..</strong>
+
                     <div className="product-discount">
-                      <p className="discount-title">₹{product.price}</p>
+                      <p className="discount-title">₹{product.price_with_gst}</p>
                       <span className="discount-off">({product.discount_percent}% OFF)<span className='out-of-stock' style={{ color: "#e8a617", textTransform: "uppercase", fontSize: "9px" }}>For {product.gender}</span></span>
                     </div>
                     <p className="product-price1">
-                      ₹{(product.price - (product.price * product.discount_percent / 100)).toFixed(0)}/-
+                      ₹{product.final_display_price}/-
                     </p>
 
                     <div className="button-add-to-cart">
@@ -190,8 +191,8 @@ const Eyewear = () => {
                                     style={{
                                       background: `linear-gradient(to top, ${colorObj.color} 50%, ${colorObj.color} 50%)`,
                                       display: 'inline-block',
-                                      width: '30px',
-                                      height: '30px',
+                                      width: '25px',
+                                      height: '25px',
                                       borderRadius: '15px',
                                       margin: '0 5px',
                                       border: '1px solid #ddd',
@@ -205,8 +206,8 @@ const Eyewear = () => {
                             )}
                           </div>
                         </p>
-                        <p className="product-attribute">
-                          <strong>Material_Type:</strong> {product.material_type}
+                        <p className="miteriyal-contener">
+                          <strong>Material_Type:</strong> <p className='miteriyal-type'>{product.material_type}</p>
                         </p>
                       </div>
                     </div>

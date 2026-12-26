@@ -2,6 +2,8 @@ import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom'
 import { SERVER_API_URL } from '../../server/server';
 import { GlobleInfo } from '../../App';
+import { getToken } from "../../utils/tokenUtils";
+
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 import { IoReorderThreeOutline } from "react-icons/io5";
@@ -287,6 +289,17 @@ const Header = () => {
   };
 
 
+  //Function to handle login
+  const handleCartOpen = () => {
+    const token = getToken()
+    if (!token) {
+      navigate('/login', { replace: true });
+      return;
+    }
+    getCart()
+    setIsCartOpen(true);
+  }
+
 
   // Function to remove an item from the cart
   const removeFromCart = async (cart_id) => {
@@ -320,6 +333,8 @@ const Header = () => {
       alert("Failed to remove item");
     }
   };
+
+
 
 
   // Function to remove an item from the wishlist
@@ -368,7 +383,7 @@ const Header = () => {
                 <div className="contact">
                   {/* <span className='eyezone-text'>Eyezones</span> */}
                   {/* <button className="btn-tryon" style={{ padding: "5px 8px", border: "none", borderRadius: "2px", fontWeight: "900" }}>AANCHAL</button> */}
-                  <button className="btn-tryon" style={{ padding: "5px 8px", border: "none", borderRadius: "2px", fontWeight: "900" }}>Matteo Bianchi</button>
+                  <button className="bbdash-title" style={{ padding: "5px 8px", border: "none", borderRadius: "2px", fontWeight: "900" }}>BharatBargain</button>
                   {/* <FaPhone className="icon" size={20} /> */}
                   {/* <span>99998 99998</span> */}
                 </div>
@@ -428,7 +443,7 @@ const Header = () => {
                 <FaShoppingCart className="icon" size={20} />
                 <div className="cart-badge">{productCount}</div>
               </div>
-              <span className='cart-button' onClick={() => setIsCartOpen(true)}>Cart</span>
+              <span className='cart-button' onClick={handleCartOpen}>Cart</span>
             </div>
           </div>
 
@@ -560,7 +575,7 @@ const Header = () => {
         {/* cart popup */}
         <div className={`cart-popup ${isCartOpen ? "open" : ""}`}>
           <div className="cart-popup-content">
-            <button className="close-btn" onClick={() => setIsCartOpen(false)}>×</button>
+            <button className="close-btn" onClick={()=>setIsCartOpen(false)}>×</button>
             <h2>Shopping Cart</h2>
 
             {cartListItems.length > 0 ? (

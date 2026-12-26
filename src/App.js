@@ -2,6 +2,8 @@ import React, { createContext, useState, useEffect, useCallback } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SERVER_API_URL } from '../src/server/server';
 import axios from "axios";
+import { isUnauthorized, handleSessionExpired } from "./utils/authUtils";
+import { getToken } from "./utils/tokenUtils";
 
 import Home from "./screens/Home/home";
 // import ProductDisplay from "./screens/ProductDisplay";
@@ -31,8 +33,6 @@ import ProductDetailsNew from "./screens/ProductDetailsNew"
 
 import "./App.css";
 
-
-
 export const GlobleInfo = createContext();
 
 function App() {
@@ -56,10 +56,7 @@ function App() {
   // Add To Cart Function
   const getCart = useCallback(async () => {
     try {
-      const token = JSON.parse(
-        localStorage.getItem("user_token")
-      );
-
+      const token = getToken();
       if (!token) {
         setCartlistItems([]);
         setProductCount(0);
@@ -82,8 +79,13 @@ function App() {
       return items;
 
     } catch (error) {
-      console.error("Get Cart Error:", error.response?.data || error.message
-      );
+      // Token expired, handle session expiration
+      if (isUnauthorized(error)) {
+        handleSessionExpired();
+        return;
+      }
+
+      console.error("Get Cart Error:", error.response?.data || error.message);
 
       setCartlistItems([]);
       setProductCount(0);

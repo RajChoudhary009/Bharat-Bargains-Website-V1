@@ -116,6 +116,67 @@ const lensData = {
   ]
 }
 
+const commonFields = [
+  ["product_id", "Product ID", value => `DCM${value}`],
+  ["product_name", "Product Name"],
+  ["product_type", "Product Type"],
+  ["product_variant", "Product Variant"],
+  ["brand_name", "Brand"],
+  ["color", "Color"],
+  ["price", "Product Price", value => `₹${value}`],
+  ["discount_percent", "Discount", value => `${value}%`],
+  ["stock_status", "Stock Status"],
+  ["rating", "Rating"],
+  ["total_reviews", "Total Reviews"],
+  ["description", "Description"],
+];
+
+const categoryFields = {
+  eyewear: [
+    ["eyewear_category", "Eyewear Category"],
+    ["frame_type", "Frame Type"],
+    ["material_type", "Material Type"],
+    ["lens_power", "Lens Power"],
+    ["lens_type", "Lens Type"],
+    ["size_type", "Size Type"],
+    ["same_color_type", "Color Type"],
+    ["power", "Power"],
+  ],
+  footwear: [
+    ["material_type", "Material Type"],
+    ["sole_type", "Sole Type"],
+    ["size_type", "Size"],
+    ["closure_type", "Closure Type"],
+    ["same_color_type", "Color Type"],
+    ["heel_height", "Heel Height"],
+  ],
+  jewellery: [
+    ["material_type", "Material Type"],
+    ["stone_type", "Stone Type"],
+    ["weight", "Weight"],
+    ["same_color_type", "Color Type"],
+  ],
+  bags: [
+    ["material_type", "Material Type"],
+    ["size_type", "Size Type"],
+    ["pattern_type", "Pattern Type"],
+    ["closure_type", "Closure Type"],
+    ["same_color_type", "Color Type"],
+  ],
+  clothing: [
+    ["size", "Available Sizes", value =>
+      Array.isArray(value) ? value.join(", ") : value
+    ],
+    ["material_type", "Material Type"],
+    ["fabric_type", "Fabric Type"],
+    ["fit_type", "Fit Type"],
+    ["pattern_type", "Pattern Type"],
+    ["same_color_type", "Color Type"],
+    ["care_instructions", "Care Instructions"],
+  ],
+};
+
+
 const ProductDetails = () => {
   const history = useNavigate();
   const { cetegory, product_id } = useParams();
@@ -178,7 +239,7 @@ const ProductDetails = () => {
 
   // Decoded Mobile Number
   useEffect(() => {
-    const token = localStorage.getItem('token'); // Replace 'yourTokenKey' with your actual token key
+    const token = localStorage.getItem('user_token'); // Replace 'yourTokenKey' with your actual token key
     if (token) {
       // Decode the token to get user information
       const decodedToken = jwtDecode(token);
@@ -192,7 +253,7 @@ const ProductDetails = () => {
   useEffect(() => {
     const fetchAddress = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("user_token");
         if (!token) {
           console.error("Token is missing.");
           return;
@@ -301,7 +362,7 @@ const ProductDetails = () => {
 
   const handleOpenGoogleMap = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("user_token");
       if (!token) {
         console.error("Token is missing.");
         return;
@@ -580,8 +641,11 @@ const ProductDetails = () => {
     }
   };
 
+  // const token = localStorage.getItem('user_token');
+  // console.log("token", token)
+
   const handleDirectPayment = () => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('user_token');
     if (!token) {
       history('/login', { replace: true });
       return;
@@ -632,7 +696,7 @@ const ProductDetails = () => {
   // End scrooling featers impliment
 
   const handlePowerClick = () => {
-    const token = localStorage.getItem('token'); // Replace 'yourTokenKey' with your actual token key
+    const token = localStorage.getItem('user_token'); // Replace 'yourTokenKey' with your actual token key
     if (!token) {
       console.error('User details not found.');
       history('/login', { replace: true })
@@ -845,11 +909,46 @@ const ProductDetails = () => {
     setSelectedImage(`${SERVER_API_URL}/${images[prevIndex]}`);
   };
 
-  const raw_price = ((item?.price - (item?.price * item?.discount_percent / 100)) * productQuntity);
+  const raw_price = item?.final_display_price * productQuntity;
   const product_price = Math.round(raw_price);
+
+  // const raw_price = ((item?.price - (item?.price * item?.discount_percent / 100)) * productQuntity);
+  // const product_price = Math.round(raw_price);
 
   console.log("item", item)
   console.log("product_price", product_price)
+
+
+
+  // see all Details 
+  const category = (item?.main_category || "")
+    .toLowerCase()
+    .replace(/s$/, "");
+
+  const fields = [
+    ...commonFields,
+    ...(categoryFields[category] || []),
+  ];
+
+  const productDetails = fields.filter(([key]) => {
+    const value = item?.[key];
+
+    return value !== null &&
+      value !== undefined &&
+      value !== "" &&
+      !(Array.isArray(value) && value.length === 0);
+  });
+
+  const formatValue = (key, value, format) => {
+    if (format) return format(value);
+    if (typeof value === "boolean") return value ? "Yes" : "No";
+    if (Array.isArray(value)) return value.join(", ");
+    if (typeof value === "object" && value !== null) {
+      return JSON.stringify(value);
+    }
+    return String(value);
+  };
+
   return (
     <>
       <Header />
@@ -1164,8 +1263,8 @@ const ProductDetails = () => {
 
                 {/* Product Info Section */}
                 <div className="product-info-section">
-                  <h1 className="product-title">{item?.product_name} Stylish </h1>
-                  <h3 className="product-title">{item?.product_variant}</h3>
+                  <h1 className="product-title">Brand: {item?.product_name} </h1>
+                  <h3 className="product-type">{item?.product_type}..</h3>
                   <div className="rating-container" onClick={() => scrollToSection(rattingAndReview)}>
                     <span className="rating-value">4.4</span>
                     <div className="stars">
@@ -1182,197 +1281,117 @@ const ProductDetails = () => {
 
 
                   {/* card info */}
-                  <div className=''>
-                    <div className="container">
-                      <h3 className="color-title">
-                        {selectedColor && (
-                          <p>
-                            <strong className='selected-text'>
-                              product color:{"  "}
-                              <span
-                                className="selected-color"
-                                style={{ backgroundColor: selectedColor.frameColor }}
-                              />
-                            </strong>
-                            <br />
-                          </p>
-                        )}
+                  {getColorsForProduct(item?.same_color_type, item?.main_category).length > 0 && (
+                    <div className=''>
+                      <div className="container">
+                        <h3 className="color-title">
+                          {selectedColor && (
+                            <p>
+                              <strong className='selected-text'>
+                                product color:{"  "}
+                                <span
+                                  className="selected-color"
+                                  style={{ backgroundColor: selectedColor.frameColor }}
+                                />
+                              </strong>
+                              <br />
+                            </p>
+                          )}
 
-                      </h3>
-                      <div className="grid-container-product-details">
-                        {getColorsForProduct(item?.same_color_type, item?.main_category).length > 0 ? (
-                          getColorsForProduct(item?.same_color_type, item?.main_category).map((colorObj) => (
+                        </h3>
+                        <div className="grid-container-product-details">
+                          {getColorsForProduct(item?.same_color_type, item?.main_category).length > 0 ? (
+                            getColorsForProduct(item?.same_color_type, item?.main_category).map((colorObj) => (
 
-                            <Link to={`/product-item/${colorObj.main_category}/${colorObj.productId}`}>
-                              <div
-                                key={colorObj.productId}
-                                className={`product-card-product-details ${selectedId === colorObj.productId ? "selected" : ""}`}
-                                // onClick={() => setSelectedId(colorObj.productId)}
-                                onClick={() => {
-                                  handleColorSelect(colorObj.color, colorObj.color);
-                                  setSelectedId(colorObj.productId);
-                                }}
-                              >
-                                <img src={`${SERVER_API_URL}/${colorObj.thumbnail_url}`} alt="Sunglasses" className="product-image" />
-                                <div className="product-info">
-                                  <p className='product-title' style={{ marginBottom: "6px", fontSize: "10px" }}>{colorObj?.description?.slice(0, 40) || "N/A"}..</p>
+                              <Link to={`/product-item/${colorObj.main_category}/${colorObj.productId}`}>
+                                <div
+                                  key={colorObj.productId}
+                                  className={`product-card-product-details ${selectedId === colorObj.productId ? "selected" : ""}`}
+                                  // onClick={() => setSelectedId(colorObj.productId)}
+                                  onClick={() => {
+                                    handleColorSelect(colorObj.color, colorObj.color);
+                                    setSelectedId(colorObj.productId);
+                                  }}
+                                >
+                                  <img src={`${SERVER_API_URL}/${colorObj.thumbnail_url}`} alt="Sunglasses" className="product-image" />
+                                  <div className="product-info">
+                                    <p className='product-title' style={{ marginBottom: "6px", fontSize: "10px" }}>{colorObj?.description?.slice(0, 40) || "N/A"}..</p>
 
-                                  <div className="product-discount" style={{ height: "30px" }}>
-                                    <p className="discount-title" style={{ fontSize: "10px" }}>₹{colorObj.price}</p>
-                                    <span className="discount-off" style={{ fontSize: "10px" }}>({colorObj.discount_percent}% OFF)<span className='out-of-stock' style={{ color: "#e8a617", textTransform: "uppercase", fontSize: "6px" }}>For {colorObj.sub_category}</span></span>
+                                    <div className="product-discount" style={{ height: "30px" }}>
+                                      <p className="discount-title" style={{ fontSize: "10px" }}>₹{colorObj.price}</p>
+                                      <span className="discount-off" style={{ fontSize: "10px" }}>({colorObj.discount_percent}% OFF)<span className='out-of-stock' style={{ color: "#e8a617", textTransform: "uppercase", fontSize: "6px" }}>For {colorObj.sub_category}</span></span>
+                                    </div>
+                                    <p className="product-price1">
+                                      ₹{(colorObj.price - (colorObj.price * colorObj.discount_percent / 100)).toFixed(0)}/-
+                                    </p>
+
                                   </div>
-                                  <p className="product-price1">
-                                    ₹{(colorObj.price - (colorObj.price * colorObj.discount_percent / 100)).toFixed(0)}/-
-                                  </p>
-
                                 </div>
-                              </div>
-                            </Link>
-                          ))
-                        ) : (
-                          <span>No Colors Available</span>
-                        )}
+                              </Link>
+                            ))
+                          ) : (
+                            <span>No Colors Available</span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
+
+                  {/* See All Details */}
                   <div className="technical-details">
                     <h3>Technical Details</h3>
+
                     <ul>
-
-                      {/* ---------------- EYEWEAR ONLY ---------------- */}
-                      {item?.main_category.toLowerCase() === "eyewear" && (
-                        <>
-                          <li>
-                            <strong>Product ID:</strong> DCM{item?.product_id}
-                          </li>
-
-                          {item?.frame_type && (
-                            <li>
-                              <strong>Frame Type:</strong> {item.frame_type}
-                            </li>
-                          )}
-
-
-                          {item?.lens_type && (
-                            <li>
-                              <strong>Lens Type:</strong> {item.lens_type}
-                            </li>
-                          )}
-
-                        </>
-                      )}
-
-                      {/* ---------------- CLOTHINGS ONLY ---------------- */}
-                      {item?.main_category === "clothings" && (
-                        <>
-                          <li><strong>Product ID:</strong> DCM{item?.product_id}</li>
-
-                          {item?.size && (
-                            <li><strong>Size:</strong> [{item?.size.join(", ")}]</li>
-                          )}
-
-                          {item?.fabric_type && (
-                            <li><strong>Fabric Type:</strong> {item?.fabric_type}</li>
-                          )}
-                        </>
-                      )}
-
-                      {/* ---------------- JEWELLERY ONLY ---------------- */}
-                      {item?.main_category.toLowerCase() === "jewellery" && (
-                        <>
-                          <li><strong>Product ID:</strong> DCM{item?.product_id}</li>
-
-                          {item?.weight && (
-                            <li><strong>Weight:</strong> {item?.weight}</li>
-                          )}
-
-                          {item?.stone_type && (
-                            <li><strong>Stone Type:</strong> {item?.stone_type}</li>
-                          )}
-                        </>
-                      )}
-
-                      {/* ---------------- PURSE ONLY ---------------- */}
-                      {item?.main_category === "purse" && (
-                        <>
-                          <li><strong>Product ID:</strong> DCM{item?.product_id}</li>
-
-                          {item?.size_type && (
-                            <li><strong>Size Type:</strong> {item?.size_type}</li>
-                          )}
-
-                          {item?.pattern_type && (
-                            <li><strong>Pattern Type:</strong> {item?.pattern_type}</li>
-                          )}
-                        </>
-                      )}
-
-
-                      {/* ---------------- FOOTWEAR ONLY ---------------- */}
-                      {item?.main_category === "footwear" && (
-                        <>
-                          <li><strong>Product ID:</strong> DCM{item?.product_id}</li>
-
-                          {item?.heel_height && (
-                            <li><strong>Heel Height:</strong> {item?.heel_height}</li>
-                          )}
-
-                          {item?.closure_type && (
-                            <li><strong>Closure Type:</strong> {item?.closure_type}</li>
-                          )}
-                        </>
-                      )}
-
-
-                      {/* Show the remaining list items only when "See All" is clicked */}
-                      {showAll && (
-                        <div className="custom-modal-overlay">
-                          <div className="custom-modal-container">
-                            <button onClick={() => setShowAll(false)} className="custom-close-btn">&times;</button>
-                            <h1 class="product-details-heading">Product Details</h1>
-
-                            <div className='custom-modal-row-container'>
-                              <img
-                                className="custom-modal-image"
-                                src={selectedImage ? selectedImage : `${SERVER_API_URL}/${item?.thumbnail_url}`}
-                                alt="Large Product"
-                              />
-                              <ul className="custom-details-list">
-                                <li><strong>Product Code:</strong> MB{item?.product_id} </li>
-                                <li><strong>Product Price:</strong>
-                                  ₹{item?.product_price - (item?.result?.product_price * item?.result?.discount / 100).toFixed(0)}/-
-                                </li>
-                                <li><strong>Discount:</strong> {item?.discount}%</li>
-                                <li><strong>Frame Shape:</strong> {item?.frame_shape}</li>
-                                <li><strong>Frame Type:</strong> {item?.frem_type}</li>
-                                <li><strong>Frame Clolor:</strong> {item?.frameColor}</li>
-                                <li><strong>Lens Clolor:</strong>{item?.lenshColor}</li>
-                                <li><strong>Gender:</strong>{item?.gender}</li>
-                                <li><strong>Product Title:</strong> {item?.product_title}</li>
-                                <li><strong>Frame Highligths:</strong> {item?.highlights}</li>
-                                <li><strong>Frame Material:</strong> {item?.frameMaterial}</li>
-                                <li><strong>Lens Frame Desc.:</strong> {item?.frameDescription}</li>
-                                <li><strong>Lens Information:</strong> {item?.lensInformation}</li>
-
-                              </ul>
-                            </div>
-
-                          </div>
-                        </div>
-                      )}
-
+                      {productDetails.slice(0, 3).map(([key, label, format]) => (
+                        <li key={key}>
+                          <strong>{label}:</strong>{" "}
+                          {formatValue(key, item[key], format)}
+                        </li>
+                      ))}
                     </ul>
 
+                    {productDetails.length > 3 && (
+                      <button className="see-all-btn" onClick={() => setShowAll(true)} >
+                        See All
+                      </button>
+                    )}
 
-                    {/* Show "See All" button if more than 3 details */}
-                    <button
-                      className="see-all-btn"
-                      onClick={() => setShowAll(!showAll)}
-                    >
-                      {showAll ? "See Less" : "See All"}
-                    </button>
+                    {showAll && (
+                      <div className="custom-modal-overlay" onClick={() => setShowAll(false)}>
+                        <div className="custom-modal-container" onClick={e => e.stopPropagation()} >
+                          <button
+                            onClick={() => setShowAll(false)}
+                            className="custom-close-btn"
+                          >
+                            &times;
+                          </button>
+
+                          <h2 className="product-details-heading">
+                            Product Details
+                          </h2>
+
+                          <div className="custom-modal-row-container">
+                            <img
+                              className="custom-modal-image"
+                              src={selectedImage || `${SERVER_API_URL}/${item?.thumbnail_url}`}
+                              alt={item?.product_name || "Product"}
+                            />
+
+                            <ul className="custom-details-list">
+                              {productDetails.map(([key, label, format]) => (
+                                <li key={key}>
+                                  <strong>{label}:</strong>{" "}
+                                  {formatValue(key, item[key], format)}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
+
 
                 </div>
               </div>

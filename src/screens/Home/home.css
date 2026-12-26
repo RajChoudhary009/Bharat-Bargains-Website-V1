@@ -1,12 +1,14 @@
-/* General Styles */
+
+  /* General Styles */
 .home-bg-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 20px 0;
-    margin-left: 15px;
-    width: 98%;
+    margin-left: 1px;
+    width: 100%;
     overflow-x: hidden;
+    /* background: linear-gradient(135deg, #1c1710, #2e2615); */
 }
 
 
